@@ -383,8 +383,6 @@
   .resource-section-header { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin:0 0 0.85rem; }
   .resource-section-header h3 { font-family:'Playfair Display',serif; font-size:1.2rem; margin:0; color:var(--text); }
   .resource-section-header p { margin:0.2rem 0 0; color:var(--text-soft); font-size:0.82rem; line-height:1.5; }
-  .resource-subgroup { margin:1rem 0 0.65rem; font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
-  .resource-disclosure { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:0.75rem 0.95rem; margin:0.85rem 0 1rem; font-size:0.76rem; color:var(--text-soft); line-height:1.55; }
   .crr-sub { font-size:0.7rem; color:var(--muted); margin-top:0.2rem; }
 
   /* TIP BAR */
@@ -5843,7 +5841,6 @@
     </div>
 
     <div class="resource-shortcuts" aria-label="Resource Center shortcuts">
-      <button class="resource-shortcut" onclick="scrollResourceSection('resource-products')" data-en="Products" data-es="Productos">Products</button>
       <button class="resource-shortcut" onclick="scrollResourceSection('resource-credit')" data-en="Credit" data-es="Crédito">Credit</button>
       <button class="resource-shortcut" onclick="scrollResourceSection('resource-education')" data-en="Education" data-es="Educación">Education</button>
       <button class="resource-shortcut" onclick="scrollResourceSection('resource-hardship')" data-en="Hardship" data-es="Dificultades">Hardship</button>
@@ -7782,98 +7779,6 @@
   });
 
   const resources = [
-    // MORTGAGES
-    {
-      tag: 'mortgage', featured: true,
-      title: 'Better Mortgage', logo: '🏠',
-      badges: ['badge-featured|⭐ Featured', 'badge-low|Low Rates', 'badge-fast|100% Online'],
-      rates: [{ val:'6.49%', label:'30-yr Fixed' }, { val:'6.12%', label:'15-yr Fixed' }, { val:'5.89%', label:'5/1 ARM' }],
-      desc: 'Commission-free mortgage lender with an entirely online process. Pre-approval in as little as 3 minutes.',
-      fine: 'Rates shown are representative APRs. Your rate depends on credit score, down payment & loan amount.',
-    },
-    {
-      tag: 'mortgage',
-      title: 'Rocket Mortgage', logo: '🚀',
-      badges: ['badge-fast|Fast Approval', 'badge-nofe|No Hidden Fees'],
-      rates: [{ val:'6.62%', label:'30-yr Fixed' }, { val:'6.25%', label:'15-yr Fixed' }],
-      desc: 'America\'s largest mortgage lender. Easy online application, verified approval in minutes.',
-      fine: 'Rates change daily. Rate shown is sample APR for illustrative purposes.',
-    },
-    {
-      tag: 'mortgage',
-      title: 'LoanDepot', logo: '🏡',
-      badges: ['badge-low|Competitive Rates', 'badge-fast|Fast Close'],
-      rates: [{ val:'6.55%', label:'30-yr Fixed' }, { val:'6.18%', label:'15-yr Fixed' }],
-      desc: 'One of the nation\'s largest non-bank lenders. Offers FHA, VA, jumbo, and conventional loans.',
-      fine: 'Advertised rates are for well-qualified borrowers. Verify current rates on their site.',
-    },
-    // PERSONAL LOANS
-    {
-      tag: 'personal', featured: true,
-      title: 'SoFi Personal Loans', logo: '💳',
-      badges: ['badge-featured|⭐ Featured', 'badge-nofe|No Fees', 'badge-low|Low APR'],
-      rates: [{ val:'8.99%', label:'Starting APR' }, { val:'$5K–$100K', label:'Loan Range' }],
-      desc: 'No origination fees, no prepayment penalties. Borrow $5K–$100K with same-day funding available.',
-      fine: 'APR range: 8.99%–29.99%. Rate depends on creditworthiness. Soft credit check for pre-qualification.',
-    },
-    {
-      tag: 'personal',
-      title: 'LightStream', logo: '⚡',
-      badges: ['badge-low|Lowest Rates', 'badge-nofe|No Fees'],
-      rates: [{ val:'7.49%', label:'Starting APR' }, { val:'$5K–$100K', label:'Loan Range' }],
-      desc: 'Truist\'s online lending division. Offers the lowest rates for excellent credit borrowers.',
-      fine: 'Rates start at 7.49% APR with AutoPay. Requires good to excellent credit.',
-    },
-    {
-      tag: 'personal',
-      title: 'Upstart', logo: '🎓',
-      badges: ['badge-fast|AI-Powered Approval', 'badge-low|Fair Credit OK'],
-      rates: [{ val:'6.40%', label:'Starting APR' }, { val:'$1K–$50K', label:'Loan Range' }],
-      desc: 'Uses AI and education/employment data — not just credit score — to offer better rates to more people.',
-      fine: 'Average APR 21.97%. Available to borrowers with limited credit history.',
-    },
-    // AUTO LOANS
-    {
-      tag: 'auto', featured: true,
-      title: 'PenFed Credit Union', logo: '🚗',
-      badges: ['badge-featured|⭐ Featured', 'badge-low|Lowest Auto Rates'],
-      rates: [{ val:'4.74%', label:'New Auto APR' }, { val:'5.24%', label:'Used Auto APR' }],
-      desc: 'Pentagon Federal Credit Union offers some of the lowest auto loan rates nationwide. Open to everyone.',
-      fine: 'Rates as low as 4.74% APR for new autos with excellent credit. Membership required.',
-    },
-    {
-      tag: 'auto',
-      title: 'LightStream Auto', logo: '🚙',
-      badges: ['badge-nofe|No Restrictions', 'badge-fast|Same-Day Funding'],
-      rates: [{ val:'6.49%', label:'Starting APR' }, { val:'$5K–$100K', label:'Loan Range' }],
-      desc: 'Finance any vehicle — new, used, or private party. No restrictions on age or mileage.',
-      fine: 'Rate with AutoPay discount. Subject to credit approval.',
-    },
-    {
-      tag: 'auto',
-      title: 'myAutoloan', logo: '🔑',
-      badges: ['badge-fast|4 Offers in Minutes', 'badge-low|Compare Rates'],
-      rates: [{ val:'5.29%', label:'Starting APR' }, { val:'Multiple', label:'Lenders' }],
-      desc: 'Get up to 4 competing loan offers from lenders in minutes. Best for comparison shopping.',
-      fine: 'Rates vary by lender, credit score, and vehicle. Soft pull for initial offers.',
-    },
-    // REFINANCE
-    {
-      tag: 'refi', featured: true,
-      title: 'Credible', logo: '🔄',
-      badges: ['badge-featured|⭐ Featured', 'badge-fast|Compare 10+ Lenders'],
-      rates: [{ val:'6.25%', label:'Refi from' }, { val:'No Impact', label:'Credit Check' }],
-      desc: 'Compare real pre-qualified refinance rates from 10+ lenders in 2 minutes. No hard credit pull.',
-      fine: 'Rates shown are lowest available. Your rate depends on credit, LTV, and loan term.',
-    },
-    {
-      tag: 'refi',
-      title: 'SoFi Student Loan Refi', logo: '🎓',
-      badges: ['badge-nofe|No Fees', 'badge-low|Low Rates'],
-      rates: [{ val:'4.99%', label:'Fixed from' }, { val:'4.74%', label:'Variable from' }],
-      desc: 'Refinance federal or private student loans. No origination fees, career coaching included.',
-      fine: 'Refinancing federal loans removes federal protections. Consider carefully before refinancing.',
-    },
     // GRANTS
     { tag: 'grants', tagLabel: 'Grant', title: 'Grants.gov', logo: '🎁', badges: ['badge-low|Free'], rates: [], desc: 'The official U.S. government site listing thousands of federal grant opportunities across all sectors.', cta: 'Browse Grants', url: 'https://www.grants.gov', ctaStyle: 'secondary', fine: '' },
     { tag: 'grants', tagLabel: 'Grant', title: 'CDFI Fund', logo: '🏘️', badges: ['badge-low|Community Focus'], rates: [], desc: 'Grants for low-income and underserved communities from the U.S. Treasury Department.', cta: 'Learn More', url: 'https://www.cdfifund.gov', ctaStyle: 'secondary', fine: '' },
@@ -9330,24 +9235,6 @@
   }
 
   const resourceSpanishCopy = {
-    '⭐ Featured': 'Destacado',
-    'Low Rates': 'Tasas bajas',
-    '100% Online': '100% en línea',
-    'Fast Approval': 'Aprobación rápida',
-    'No Hidden Fees': 'Sin cargos ocultos',
-    'Competitive Rates': 'Tasas competitivas',
-    'Fast Close': 'Cierre rápido',
-    'No Fees': 'Sin cargos',
-    'Low APR': 'APR bajo',
-    'Lowest Rates': 'Tasas más bajas',
-    'Fair Credit OK': 'Crédito regular aceptado',
-    'AI-Powered Approval': 'Aprobación con IA',
-    'Lowest Auto Rates': 'Tasas de auto bajas',
-    'No Restrictions': 'Sin restricciones',
-    'Same-Day Funding': 'Fondos el mismo día',
-    '4 Offers in Minutes': '4 ofertas en minutos',
-    'Compare Rates': 'Compara tasas',
-    'Compare 10+ Lenders': 'Compara más de 10 prestamistas',
     'Free': 'Gratis',
     'Community Focus': 'Enfoque comunitario',
     'Small Business': 'Pequeñas empresas',
@@ -9365,28 +9252,6 @@
     'Fintrail Guide': 'Guía de Fintrail',
     'Support': 'Apoyo',
     'Government': 'Gobierno',
-    '30-yr Fixed': 'Fija 30 años',
-    '15-yr Fixed': 'Fija 15 años',
-    '5/1 ARM': 'ARM 5/1',
-    'Starting APR': 'APR inicial',
-    'Loan Range': 'Rango del préstamo',
-    'New Auto APR': 'APR auto nuevo',
-    'Used Auto APR': 'APR auto usado',
-    'Lenders': 'Prestamistas',
-    'Refi from': 'Refi desde',
-    'Credit Check': 'Revisión de crédito',
-    'Fixed from': 'Fija desde',
-    'Variable from': 'Variable desde',
-    'Check Your Rate': 'Ver tu tasa',
-    'Get Pre-Approved': 'Obtén preaprobación',
-    'Get a Quote': 'Solicitar cotización',
-    'Apply Now': 'Solicitar ahora',
-    'Check Rate': 'Ver tasa',
-    'Apply for Auto Loan': 'Solicitar préstamo de auto',
-    'Get Auto Loan': 'Obtener préstamo de auto',
-    'Compare Offers': 'Comparar ofertas',
-    'Compare Refi Rates': 'Comparar tasas de refinanciamiento',
-    'Refinance Student Loans': 'Refinanciar préstamos estudiantiles',
     'Browse Grants': 'Explorar ayudas',
     'Learn More': 'Más información',
     'Find Grants': 'Buscar ayudas',
@@ -9400,28 +9265,6 @@
     'Get Free Reports': 'Obtener reportes gratis',
     'Check for Free': 'Revisar gratis',
     'See All 3 Scores': 'Ver los 3 puntajes',
-    'Commission-free mortgage lender with an entirely online process. Pre-approval in as little as 3 minutes.': 'Prestamista hipotecario sin comisiones con un proceso completamente en línea. Preaprobación en tan solo 3 minutos.',
-    'Rates shown are representative APRs. Your rate depends on credit score, down payment & loan amount.': 'Las tasas mostradas son APR representativas. Tu tasa depende de tu puntaje de crédito, pago inicial y monto del préstamo.',
-    "America's largest mortgage lender. Easy online application, verified approval in minutes.": 'El prestamista hipotecario más grande de Estados Unidos. Solicitud en línea sencilla y aprobación verificada en minutos.',
-    'Rates change daily. Rate shown is sample APR for illustrative purposes.': 'Las tasas cambian a diario. La tasa mostrada es un APR de ejemplo con fines ilustrativos.',
-    "One of the nation's largest non-bank lenders. Offers FHA, VA, jumbo, and conventional loans.": 'Uno de los prestamistas no bancarios más grandes del país. Ofrece préstamos FHA, VA, jumbo y convencionales.',
-    'Advertised rates are for well-qualified borrowers. Verify current rates on their site.': 'Las tasas anunciadas son para prestatarios muy calificados. Verifica las tasas actuales en su sitio.',
-    'No origination fees, no prepayment penalties. Borrow $5K–$100K with same-day funding available.': 'Sin cargos de originación ni penalidades por pago anticipado. Pide entre $5K y $100K con fondos disponibles el mismo día.',
-    'APR range: 8.99%–29.99%. Rate depends on creditworthiness. Soft credit check for pre-qualification.': 'Rango APR: 8.99%–29.99%. La tasa depende de tu perfil crediticio. Consulta suave para precalificación.',
-    "Truist's online lending division. Offers the lowest rates for excellent credit borrowers.": 'La división de préstamos en línea de Truist. Ofrece tasas bajas para prestatarios con crédito excelente.',
-    'Rates start at 7.49% APR with AutoPay. Requires good to excellent credit.': 'Las tasas comienzan en 7.49% APR con AutoPay. Requiere crédito bueno a excelente.',
-    'Uses AI and education/employment data — not just credit score — to offer better rates to more people.': 'Usa IA y datos de educación/empleo, no solo el puntaje de crédito, para ofrecer mejores tasas a más personas.',
-    'Average APR 21.97%. Available to borrowers with limited credit history.': 'APR promedio 21.97%. Disponible para prestatarios con historial crediticio limitado.',
-    'Pentagon Federal Credit Union offers some of the lowest auto loan rates nationwide. Open to everyone.': 'Pentagon Federal Credit Union ofrece algunas de las tasas de auto más bajas a nivel nacional. Abierto para todos.',
-    'Rates as low as 4.74% APR for new autos with excellent credit. Membership required.': 'Tasas desde 4.74% APR para autos nuevos con crédito excelente. Requiere membresía.',
-    'Finance any vehicle — new, used, or private party. No restrictions on age or mileage.': 'Financia cualquier vehículo: nuevo, usado o de venta privada. Sin restricciones de antigüedad o millaje.',
-    'Rate with AutoPay discount. Subject to credit approval.': 'Tasa con descuento de AutoPay. Sujeta a aprobación crediticia.',
-    'Get up to 4 competing loan offers from lenders in minutes. Best for comparison shopping.': 'Recibe hasta 4 ofertas de préstamo competitivas de prestamistas en minutos. Ideal para comparar opciones.',
-    'Rates vary by lender, credit score, and vehicle. Soft pull for initial offers.': 'Las tasas varían según el prestamista, puntaje de crédito y vehículo. Consulta suave para ofertas iniciales.',
-    'Compare real pre-qualified refinance rates from 10+ lenders in 2 minutes. No hard credit pull.': 'Compara tasas reales de refinanciamiento precalificadas de más de 10 prestamistas en 2 minutos. Sin consulta dura.',
-    'Rates shown are lowest available. Your rate depends on credit, LTV, and loan term.': 'Las tasas mostradas son las más bajas disponibles. Tu tasa depende del crédito, LTV y plazo del préstamo.',
-    'Refinance federal or private student loans. No origination fees, career coaching included.': 'Refinancia préstamos estudiantiles federales o privados. Sin cargos de originación; incluye orientación profesional.',
-    'Refinancing federal loans removes federal protections. Consider carefully before refinancing.': 'Refinanciar préstamos federales elimina protecciones federales. Considéralo cuidadosamente antes de refinanciar.',
     'The official U.S. government site listing thousands of federal grant opportunities across all sectors.': 'El sitio oficial del gobierno de EE. UU. con miles de oportunidades de ayudas federales en todos los sectores.',
     'Grants for low-income and underserved communities from the U.S. Treasury Department.': 'Ayudas para comunidades de bajos ingresos y desatendidas del Departamento del Tesoro de EE. UU.',
     'Small Business Administration grant programs for qualifying businesses and entrepreneurs.': 'Programas de ayudas de la Administración de Pequeñas Empresas para negocios y emprendedores elegibles.',
@@ -9512,29 +9355,8 @@
       </section>`;
   }
 
-  function resourceDisclosure() {
-    return `<p class="resource-disclosure">${resourceLang(
-      'Financial products are presented for informational and educational purposes only. Fintrail Pro is not affiliated with or compensated by the companies listed.',
-      'Los productos financieros se presentan únicamente con fines informativos y educativos. Fintrail Pro no está afiliado a las empresas mencionadas ni recibe compensación de ellas.'
-    )}</p>`;
-  }
-
   function resourceCards(items) {
     return `<div class="resources-grid">${items.map(item => renderResourceCard(item)).join('')}</div>`;
-  }
-
-  function resourceProductsHtml() {
-    const byTitle = title => resources.find(r => r.title === title);
-    const groups = [
-      { label: resourceLang('Mortgage', 'Hipotecas'), items: ['Better Mortgage', 'Rocket Mortgage', 'LoanDepot'].map(byTitle).filter(Boolean) },
-      { label: resourceLang('Personal Loans', 'Préstamos Personales'), items: ['SoFi Personal Loans', 'LightStream', 'Upstart'].map(byTitle).filter(Boolean) },
-      { label: resourceLang('Auto Loans', 'Préstamos de Auto'), items: ['PenFed Credit Union', 'LightStream Auto', 'myAutoloan'].map(byTitle).filter(Boolean) },
-      { label: resourceLang('Student Loans', 'Préstamos Estudiantiles'), items: ['SoFi Student Loan Refi'].map(byTitle).filter(Boolean) }
-    ];
-    return groups.map(group => `
-      <div class="resource-subgroup">${group.label}</div>
-      ${resourceCards(group.items)}
-    `).join('') + resourceDisclosure();
   }
 
   function buildCreditFromScratchCard() {
@@ -9643,11 +9465,10 @@
     if (!grid) return;
     const creditItems = resources.filter(r => r.tag === 'credit').concat(buildCreditFromScratchCard());
     const renderKey = `${currentLang}|resource-v2|${resources.length}|${creditItems.length}`;
-    const firstResourceTitle = grid.querySelector('#resource-products h3')?.textContent?.trim() || '';
-    const expectedFirstTitle = currentLang === 'es' ? 'Productos Financieros' : 'Financial Products';
+    const firstResourceTitle = grid.querySelector('#resource-credit h3')?.textContent?.trim() || '';
+    const expectedFirstTitle = currentLang === 'es' ? 'Crédito y Reportes' : 'Credit & Reports';
     if (grid.dataset.renderKey === renderKey && grid.dataset.renderLang === currentLang && firstResourceTitle === expectedFirstTitle && grid.children.length) return;
     grid.innerHTML = [
-      renderResourceSection('resource-products', 'Financial Products', 'Productos Financieros', 'Explore representative rates and financial product options. Rates may change.', 'Explora tasas representativas y opciones de productos financieros. Las tasas pueden cambiar.', resourceProductsHtml()),
       renderResourceSection('resource-credit', 'Credit & Reports', 'Crédito y Reportes', 'Credit bureaus, reports, scores, monitoring, and first-credit education.', 'Burós, reportes, puntajes, monitoreo y educación para comenzar con crédito.', resourceCards(creditItems)),
       renderResourceSection('resource-education', 'Financial Education', 'Educación Financiera', 'Guides and trusted education to build stronger money habits.', 'Guías y educación confiable para crear mejores hábitos financieros.', resourceCards(resourceEducationCards())),
       renderResourceSection('resource-hardship', 'Financial Hardship Assistance', 'Asistencia por Dificultades Financieras', 'Housing, utilities, food, debt counseling, consumer protection, and fraud recovery resources.', 'Recursos para vivienda, servicios, comida, consejería de deudas, protección al consumidor y recuperación de fraude.', resourceCards(hardshipCards())),
