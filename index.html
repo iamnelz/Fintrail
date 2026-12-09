@@ -7932,9 +7932,12 @@
     setUserUI(user);
     renderHeaderRank();
     refreshVerifiedRank();
-    loadUserData();
+    const session = verifiedRank;
+    loadUserData().then(hydrated => {
+      if (hydrated && isCurrentRankSession(session)) loadGameData();
+    });
     loadProfileUI();
-    setTimeout(loadGameData, 500);
+    loadRewardsCenter({ afterSync:true });
     // Apply saved language now that user is logged in
     if (currentLang !== 'en') setTimeout(applyLanguage, 300);
     setTimeout(showOnboardingIfNeeded, 700);
@@ -8230,7 +8233,7 @@
       badge.classList.add('premium-plan');
       applyAccountBadgeTierClass(badge, level.tier);
       const entitlementLabel = getProAccessSourceLabel();
-      setAccountBannerStatus(`${entitlementLabel}${statusTitle ? ' · ' + statusTitle : ''} · ${currentUser?.email || ''}`, currentUser?.email || '', proEntitlement.ownerAdmin ? 'shield-check' : 'crown');
+      setAccountBannerStatus(`${proEntitlement.ownerAdmin ? entitlementLabel : entitlementLabel + (statusTitle ? ' · ' + statusTitle : '') + ' · ' + (currentUser?.email || '')}`, currentUser?.email || '', proEntitlement.ownerAdmin ? 'shield-check' : 'crown');
       actionBtn.textContent = proEntitlement.ownerAdmin
         ? (currentLang === 'es' ? 'Acceso Pro Incluido' : 'Pro Access Included')
         : (currentLang === 'es' ? 'Administrar Suscripción' : 'Manage Subscription');
@@ -8258,8 +8261,13 @@
 
   async function loadUserData() {
     if (!sbClient || !currentUser) return;
+    const session = verifiedRank;
+    let hydrated = false;
     try {
-      const { data } = await sbClient.from('user_data').select('*').eq('user_id', currentUser.id).single();
+      const { data, error } = await sbClient.from('user_data').select('*').eq('user_id', session.userId).maybeSingle();
+      if (!isCurrentRankSession(session)) return;
+      if (error) throw error;
+      hydrated = true;
       if (data) {
         transactions = data.transactions || [];
         bills = data.bills || [];
@@ -8317,6 +8325,7 @@
     } catch (err) {
       console.log('No existing user data:', err.message);
     }
+    if (!isCurrentRankSession(session)) return;
     // localStorage is the source of truth for goals/bills (always written on every save)
     // This ensures deletions persist even if Supabase is slow or column missing
     const _fuid = currentUser?.id || 'demo';
@@ -8329,7 +8338,7 @@
     if (typeof normalizePlanDebts === 'function') normalizePlanDebts();
     if (typeof loadBillScheduleStateFromGameData === 'function') loadBillScheduleStateFromGameData();
     if (typeof syncCreditScoreStorageFromGameData === 'function') syncCreditScoreStorageFromGameData();
-    if (typeof hydrateCelebrationSeenStateFromProgress === 'function') hydrateCelebrationSeenStateFromProgress();
+    if (hydrated) hydrateCelebrationSeenStateFromProgress();
     console.log('LOADED CREDIT SCORE DATA', {
       currentCreditScore: gameData?.currentCreditScore,
       creditScoreBaseline: gameData?.creditScoreBaseline,
@@ -8349,6 +8358,8 @@
     if (typeof initializeFinancialJourneyFromKnownData === 'function') initializeFinancialJourneyFromKnownData();
     loadProfileUI();
     if (typeof scheduleRewardsXpSync === 'function') scheduleRewardsXpSync(0);
+    if (hydrated) session.achievementsHydrated = true;
+    return hydrated;
   }
 
   // PREMIUM STATE
@@ -8417,7 +8428,7 @@
 
   function getProAccessSourceLabel() {
     const es = currentLang === 'es';
-    if (proEntitlement.ownerAdmin) return es ? 'Acceso Pro Owner' : 'Owner Pro Access';
+    if (proEntitlement.ownerAdmin) return es ? 'Acceso Pro del propietario' : 'Owner Pro Access';
     if (proEntitlement.stripePro) return es ? 'Plan Pro' : 'Pro Plan';
     if (proEntitlement.approvedBypass) return es ? 'Acceso Pro Incluido' : 'Included Pro Access';
     return es ? 'Plan Gratuito' : 'Free Plan';
@@ -13972,6 +13983,7 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
   function safeSet(key, val) { try { localStorage.setItem(key, val); } catch(e) { try { sessionStorage.setItem(key, val); } catch(e2) {} } }
 
   function loadGameData() {
+    if (sbClient && (!isCurrentRankSession(verifiedRank) || !verifiedRank.achievementsHydrated)) return;
     const saved = safeGet('fintrail_game_' + (currentUser?.id || 'demo'));
     if (saved) { try { gameData = mergeGameDataProgress(gameData, JSON.parse(saved)); } catch(e) {} }
     if (typeof loadAlertPrefs === 'function') loadAlertPrefs();
@@ -14873,6 +14885,7 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
   }
 
   function checkAndAwardBadges() {
+    if (sbClient && (!isCurrentRankSession(verifiedRank) || !verifiedRank.achievementsHydrated)) return;
     let newBadges = false;
     BADGES_DEF.forEach(badge => {
       if (!gameData.earnedBadges.includes(badge.id) && badge.condition()) {
@@ -15511,6 +15524,12 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
 
   window.addEventListener('online', () => {
     refreshVerifiedRank();
+    const session = verifiedRank;
+    if (isCurrentRankSession(session) && !session.achievementsHydrated) {
+      loadUserData().then(hydrated => {
+        if (hydrated && isCurrentRankSession(session)) loadGameData();
+      });
+    }
     if (document.getElementById('tab-rewards')?.classList.contains('visible')) loadRewardsCenter({ force:true });
   });
   window.addEventListener('pageshow', event => {
@@ -15782,7 +15801,13 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
   }
 
   async function loadRewardsCenter(options = {}) {
+    const visible = () => document.getElementById('tab-rewards')?.classList.contains('visible');
     if (rewardsCenterState.loading) return;
+    if (rewardsCenterState.loaded && !options.afterSync) {
+      renderRewardsCenter();
+      if (visible()) presentRewardsCenter();
+      if (!options.force) return;
+    }
     if (!sbClient || !currentUser) {
       setRewardsAlert(
         rewardsIsSpanish() ? 'Inicia sesión para ver tus recompensas.' : 'Sign in to view your rewards.',
@@ -15793,18 +15818,21 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
     const session = verifiedRank;
     rewardsCenterState.loading = true;
     renderRewardsRankLoading();
-    if (!rewardsCenterState.loaded || options.force) {
+    if (!rewardsCenterState.loaded) {
       const grid = document.getElementById('rewards-available-grid');
       if (grid) grid.innerHTML = `<div class="rewards-empty">${rewardsIsSpanish() ? 'Cargando tus recompensas...' : 'Loading your rewards...'}</div>`;
     }
 
     try {
-      try {
-        await syncRewardsVerifiedXP();
-      } catch (syncError) {
-        console.log('Rewards XP sync deferred:', syncError.message);
-      }
-      if (!isCurrentRankSession(session)) return;
+      const sync = options.afterSync ? null : syncRewardsVerifiedXP().catch(error => {
+        console.log('Rewards XP sync deferred:', error.message);
+        return null;
+      });
+      if (sync) sync.then(result => {
+        if (!result || !isCurrentRankSession(session)) return;
+        rewardsCenterState.refreshAfterLoad = true;
+        if (!rewardsCenterState.loading) refreshRewardsAfterSync();
+      });
       const [accountResult, grantsResult, historyResult] = await Promise.all([
         sbClient.from('reward_accounts')
           .select('user_id,verified_xp,highest_tier,diamond_reward_variant,diamond_eligibility_locked_at')
@@ -15840,9 +15868,7 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
       renderRewardsRankLoading();
       renderRewardsCenter();
       setRewardsAlert('', '');
-      bindRewardsTourKeyboard();
-      showPendingRewardCelebration();
-      setTimeout(() => { if (isCurrentRankSession(session)) maybeShowRewardsTour(); }, 420);
+      if (visible()) presentRewardsCenter();
     } catch (error) {
       if (!isCurrentRankSession(session)) return;
       console.log('Rewards Center load error:', error.message);
@@ -15853,8 +15879,28 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
         'error'
       );
     } finally {
-      if (isCurrentRankSession(session)) rewardsCenterState.loading = false;
+      if (isCurrentRankSession(session)) {
+        rewardsCenterState.loading = false;
+        refreshRewardsAfterSync();
+      }
     }
+  }
+
+  function refreshRewardsAfterSync() {
+    if (!rewardsCenterState.refreshAfterLoad) return;
+    rewardsCenterState.refreshAfterLoad = false;
+    loadRewardsCenter({ afterSync:true });
+  }
+
+  function presentRewardsCenter() {
+    const session = verifiedRank;
+    bindRewardsTourKeyboard();
+    showPendingRewardCelebration();
+    setTimeout(() => {
+      if (isCurrentRankSession(session) && document.getElementById('tab-rewards')?.classList.contains('visible')) {
+        maybeShowRewardsTour();
+      }
+    }, 420);
   }
 
   function renderRewardsCenter() {
