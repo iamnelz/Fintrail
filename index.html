@@ -5842,14 +5842,13 @@
       </div>
     </div>
 
-    <div class="resource-shortcuts" aria-label="Financial Resources">
-      <button class="resource-shortcut" onclick="scrollResourceSection('resource-banking')" data-en="Banking" data-es="Banca">Banking</button>
-      <button class="resource-shortcut" onclick="scrollResourceSection('resource-credit')" data-en="Credit and Debt" data-es="Crédito y Deudas">Credit and Debt</button>
-      <button class="resource-shortcut" onclick="scrollResourceSection('resource-protection')" data-en="Consumer Protection" data-es="Protección al Consumidor">Consumer Protection</button>
-      <button class="resource-shortcut" onclick="scrollResourceSection('resource-literacy')" data-en="Financial Literacy" data-es="Alfabetización Financiera">Financial Literacy</button>
+    <div class="resource-shortcuts" aria-label="Resource Center shortcuts">
+      <button class="resource-shortcut" onclick="scrollResourceSection('resource-products')" data-en="Products" data-es="Productos">Products</button>
+      <button class="resource-shortcut" onclick="scrollResourceSection('resource-credit')" data-en="Credit" data-es="Crédito">Credit</button>
+      <button class="resource-shortcut" onclick="scrollResourceSection('resource-education')" data-en="Education" data-es="Educación">Education</button>
+      <button class="resource-shortcut" onclick="scrollResourceSection('resource-hardship')" data-en="Hardship" data-es="Dificultades">Hardship</button>
+      <button class="resource-shortcut" onclick="scrollResourceSection('resource-grants')" data-en="Grants" data-es="Ayudas">Grants</button>
     </div>
-
-    <p class="resource-disclosure" data-en="Fintrail Pro is an independent financial management and educational platform. External resources are provided for informational purposes only. Fintrail Pro does not receive referral compensation from the organizations listed." data-es="Fintrail Pro es una plataforma independiente de gestión y educación financiera. Los recursos externos se proporcionan únicamente con fines informativos. Fintrail Pro no recibe compensación por referidos de las organizaciones incluidas.">Fintrail Pro is an independent financial management and educational platform. External resources are provided for informational purposes only. Fintrail Pro does not receive referral compensation from the organizations listed.</p>
 
     <div class="resources-grid" id="resources-grid"></div>
   </div>
@@ -7782,6 +7781,119 @@
     if (combo && !combo.contains(event.target)) hideBudgetCategoryMenu();
   });
 
+  const resources = [
+    // MORTGAGES
+    {
+      tag: 'mortgage', featured: true,
+      title: 'Better Mortgage', logo: '🏠',
+      badges: ['badge-featured|⭐ Featured', 'badge-low|Low Rates', 'badge-fast|100% Online'],
+      rates: [{ val:'6.49%', label:'30-yr Fixed' }, { val:'6.12%', label:'15-yr Fixed' }, { val:'5.89%', label:'5/1 ARM' }],
+      desc: 'Commission-free mortgage lender with an entirely online process. Pre-approval in as little as 3 minutes.',
+      fine: 'Rates shown are representative APRs. Your rate depends on credit score, down payment & loan amount.',
+    },
+    {
+      tag: 'mortgage',
+      title: 'Rocket Mortgage', logo: '🚀',
+      badges: ['badge-fast|Fast Approval', 'badge-nofe|No Hidden Fees'],
+      rates: [{ val:'6.62%', label:'30-yr Fixed' }, { val:'6.25%', label:'15-yr Fixed' }],
+      desc: 'America\'s largest mortgage lender. Easy online application, verified approval in minutes.',
+      fine: 'Rates change daily. Rate shown is sample APR for illustrative purposes.',
+    },
+    {
+      tag: 'mortgage',
+      title: 'LoanDepot', logo: '🏡',
+      badges: ['badge-low|Competitive Rates', 'badge-fast|Fast Close'],
+      rates: [{ val:'6.55%', label:'30-yr Fixed' }, { val:'6.18%', label:'15-yr Fixed' }],
+      desc: 'One of the nation\'s largest non-bank lenders. Offers FHA, VA, jumbo, and conventional loans.',
+      fine: 'Advertised rates are for well-qualified borrowers. Verify current rates on their site.',
+    },
+    // PERSONAL LOANS
+    {
+      tag: 'personal', featured: true,
+      title: 'SoFi Personal Loans', logo: '💳',
+      badges: ['badge-featured|⭐ Featured', 'badge-nofe|No Fees', 'badge-low|Low APR'],
+      rates: [{ val:'8.99%', label:'Starting APR' }, { val:'$5K–$100K', label:'Loan Range' }],
+      desc: 'No origination fees, no prepayment penalties. Borrow $5K–$100K with same-day funding available.',
+      fine: 'APR range: 8.99%–29.99%. Rate depends on creditworthiness. Soft credit check for pre-qualification.',
+    },
+    {
+      tag: 'personal',
+      title: 'LightStream', logo: '⚡',
+      badges: ['badge-low|Lowest Rates', 'badge-nofe|No Fees'],
+      rates: [{ val:'7.49%', label:'Starting APR' }, { val:'$5K–$100K', label:'Loan Range' }],
+      desc: 'Truist\'s online lending division. Offers the lowest rates for excellent credit borrowers.',
+      fine: 'Rates start at 7.49% APR with AutoPay. Requires good to excellent credit.',
+    },
+    {
+      tag: 'personal',
+      title: 'Upstart', logo: '🎓',
+      badges: ['badge-fast|AI-Powered Approval', 'badge-low|Fair Credit OK'],
+      rates: [{ val:'6.40%', label:'Starting APR' }, { val:'$1K–$50K', label:'Loan Range' }],
+      desc: 'Uses AI and education/employment data — not just credit score — to offer better rates to more people.',
+      fine: 'Average APR 21.97%. Available to borrowers with limited credit history.',
+    },
+    // AUTO LOANS
+    {
+      tag: 'auto', featured: true,
+      title: 'PenFed Credit Union', logo: '🚗',
+      badges: ['badge-featured|⭐ Featured', 'badge-low|Lowest Auto Rates'],
+      rates: [{ val:'4.74%', label:'New Auto APR' }, { val:'5.24%', label:'Used Auto APR' }],
+      desc: 'Pentagon Federal Credit Union offers some of the lowest auto loan rates nationwide. Open to everyone.',
+      fine: 'Rates as low as 4.74% APR for new autos with excellent credit. Membership required.',
+    },
+    {
+      tag: 'auto',
+      title: 'LightStream Auto', logo: '🚙',
+      badges: ['badge-nofe|No Restrictions', 'badge-fast|Same-Day Funding'],
+      rates: [{ val:'6.49%', label:'Starting APR' }, { val:'$5K–$100K', label:'Loan Range' }],
+      desc: 'Finance any vehicle — new, used, or private party. No restrictions on age or mileage.',
+      fine: 'Rate with AutoPay discount. Subject to credit approval.',
+    },
+    {
+      tag: 'auto',
+      title: 'myAutoloan', logo: '🔑',
+      badges: ['badge-fast|4 Offers in Minutes', 'badge-low|Compare Rates'],
+      rates: [{ val:'5.29%', label:'Starting APR' }, { val:'Multiple', label:'Lenders' }],
+      desc: 'Get up to 4 competing loan offers from lenders in minutes. Best for comparison shopping.',
+      fine: 'Rates vary by lender, credit score, and vehicle. Soft pull for initial offers.',
+    },
+    // REFINANCE
+    {
+      tag: 'refi', featured: true,
+      title: 'Credible', logo: '🔄',
+      badges: ['badge-featured|⭐ Featured', 'badge-fast|Compare 10+ Lenders'],
+      rates: [{ val:'6.25%', label:'Refi from' }, { val:'No Impact', label:'Credit Check' }],
+      desc: 'Compare real pre-qualified refinance rates from 10+ lenders in 2 minutes. No hard credit pull.',
+      fine: 'Rates shown are lowest available. Your rate depends on credit, LTV, and loan term.',
+    },
+    {
+      tag: 'refi',
+      title: 'SoFi Student Loan Refi', logo: '🎓',
+      badges: ['badge-nofe|No Fees', 'badge-low|Low Rates'],
+      rates: [{ val:'4.99%', label:'Fixed from' }, { val:'4.74%', label:'Variable from' }],
+      desc: 'Refinance federal or private student loans. No origination fees, career coaching included.',
+      fine: 'Refinancing federal loans removes federal protections. Consider carefully before refinancing.',
+    },
+    // GRANTS
+    { tag: 'grants', tagLabel: 'Grant', title: 'Grants.gov', logo: '🎁', badges: ['badge-low|Free'], rates: [], desc: 'The official U.S. government site listing thousands of federal grant opportunities across all sectors.', cta: 'Browse Grants', url: 'https://www.grants.gov', ctaStyle: 'secondary', fine: '' },
+    { tag: 'grants', tagLabel: 'Grant', title: 'CDFI Fund', logo: '🏘️', badges: ['badge-low|Community Focus'], rates: [], desc: 'Grants for low-income and underserved communities from the U.S. Treasury Department.', cta: 'Learn More', url: 'https://www.cdfifund.gov', ctaStyle: 'secondary', fine: '' },
+    { tag: 'grants', tagLabel: 'Grant', title: 'SBA Grants', logo: '💼', badges: ['badge-low|Small Business'], rates: [], desc: 'Small Business Administration grant programs for qualifying businesses and entrepreneurs.', cta: 'Find Grants', url: 'https://www.sba.gov/funding-programs/grants', ctaStyle: 'secondary', fine: '' },
+    // TOOLS
+    { tag: 'tools', title: 'Credit Karma', logo: '📊', badges: ['badge-nofe|Free Forever'], rates: [], desc: 'Free credit score monitoring, personalized recommendations, and financial insights.', fine: '' },
+    { tag: 'tools', title: 'YNAB', logo: '📋', badges: ['badge-fast|Best Budgeting App'], rates: [], desc: 'Proactive budgeting software. Average user saves $600 in the first 2 months.', fine: '' },
+    // EDUCATION
+    { tag: 'education', title: 'Khan Academy Finance', logo: '📚', badges: ['badge-nofe|100% Free'], rates: [], desc: 'World-class finance and economics courses from basic budgeting to advanced investing.', cta: 'Start Learning', url: 'https://www.khanacademy.org/economics-finance-domain', ctaStyle: 'secondary', fine: '' },
+    { tag: 'education', title: 'NerdWallet', logo: '🤓', badges: ['badge-fast|Expert Guides'], rates: [], desc: 'Expert personal finance advice, product comparisons, and guides for every financial decision.', fine: '' },
+
+    // CREDIT SCORES
+    { tag: 'credit', featured: true, title: 'Experian', logo: '📊', badges: ['badge-featured|⭐ Official Bureau', 'badge-nofe|Free Score'], rates: [], desc: 'One of the three major credit bureaus. Get your official Experian credit report and FICO score for free. Includes score monitoring and alerts.', fine: 'Free basic score available. Premium monitoring plans available separately.' },
+    { tag: 'credit', title: 'Equifax', logo: '📋', badges: ['badge-nofe|Official Bureau'], rates: [], desc: 'One of the three major credit bureaus. Access your Equifax credit report and monitor for changes that could indicate identity theft.', cta: 'Check Your Report', url: 'https://www.equifax.com/personal/products/credit/free-credit-report/', ctaStyle: 'secondary', fine: 'Free annual report available at AnnualCreditReport.com.' },
+    { tag: 'credit', title: 'TransUnion', logo: '🔐', badges: ['badge-nofe|Official Bureau'], rates: [], desc: 'The third major credit bureau. View your TransUnion credit report, monitor your score, and get alerts for suspicious activity.', cta: 'View Report', url: 'https://www.transunion.com/free-credit-report', ctaStyle: 'secondary', fine: 'Free report available. Paid monitoring plans available.' },
+    { tag: 'credit', title: 'AnnualCreditReport.com', logo: '🏛️', badges: ['badge-nofe|100% Free', 'badge-featured|Official Gov Site'], rates: [], desc: 'The only federally authorized source for free credit reports from all three bureaus — Equifax, Experian, and TransUnion. You are entitled by law to one free report per bureau per year.', cta: 'Get Free Reports', url: 'https://www.annualcreditreport.com', ctaStyle: '', fine: 'This is the official government-mandated free credit report site.' },
+    { tag: 'credit', title: 'Credit Karma', logo: '💚', badges: ['badge-nofe|Always Free', 'badge-fast|Instant Score'], rates: [], desc: 'Free credit scores and reports from TransUnion and Equifax. Updated weekly with personalized recommendations for credit cards and loans.', fine: 'Shows TransUnion and Equifax scores. Does not include Experian.' },
+    { tag: 'credit', title: 'myFICO', logo: '🎯', badges: ['badge-fast|All 3 Bureaus'], rates: [], desc: 'Get your official FICO scores from all three bureaus — the exact scores most lenders use. Includes score simulators and monitoring alerts.', fine: 'Paid service. Prices start around $19.95/mo for all three bureau scores.' },
+  ];
+
   // ======================================================
   // SUPABASE CONFIG — replace with your project credentials
   // Get these from: https://supabase.com → Project Settings → API
@@ -9217,54 +9329,332 @@
     return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
-  const financialResources = [
-    ['banking', 'Banking and Financial Education', 'Banca y Educación Financiera', [
-      ['FDIC Money Smart', 'FDIC Money Smart', 'Practice everyday banking and money skills.', 'Practica habilidades bancarias y financieras cotidianas.', 'https://playmoneysmart.fdic.gov/'],
-      ['Emergency Fund Guide', 'Guía de Fondo de Emergencia', 'Learn how to build savings for unexpected expenses.', 'Aprende a ahorrar para gastos imprevistos.', 'https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/']
-    ]],
-    ['credit', 'Credit and Debt Education', 'Educación sobre Crédito y Deudas', [
-      ['Building Credit Guide', 'Guía para Construir Crédito', 'Learn how credit reports and scores work and how to correct errors.', 'Aprende cómo funcionan los informes y puntajes de crédito y cómo corregir errores.', 'https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/'],
-      ['AnnualCreditReport.com', 'AnnualCreditReport.com', 'Request your free credit reports.', 'Solicita tus informes de crédito gratuitos.', 'https://www.annualcreditreport.com/index.action'],
-      ['Debt Collection', 'Cobro de Deudas', 'Understand your rights when a debt collector contacts you.', 'Conoce tus derechos cuando se comunica contigo un cobrador de deudas.', 'https://www.consumerfinance.gov/consumer-tools/debt-collection/'],
-      ['Nonprofit Credit Counseling', 'Consejería de Crédito sin Fines de Lucro', 'Explore financial education and counseling through the NFCC.', 'Explora la educación financiera y la consejería de la NFCC.', 'https://www.nfcc.org/']
-    ]],
-    ['protection', 'Consumer Protection', 'Protección al Consumidor', [
-      ['FTC Consumer Advice', 'Consejos al Consumidor de la FTC', 'Learn to recognize scams and find out how to report them.', 'Aprende a reconocer estafas y cómo denunciarlas.', 'https://consumer.ftc.gov/'],
-      ['Identity Theft', 'Robo de Identidad', 'Report identity theft and get a recovery plan.', 'Denuncia el robo de identidad y obtén un plan de recuperación.', 'https://www.identitytheft.gov/'],
-      ['Veteran Resources', 'Recursos para Veteranos', 'Find information about benefits, housing and education for veterans.', 'Encuentra información sobre beneficios, vivienda y educación para veteranos.', 'https://www.va.gov/'],
-      ['Community Assistance', 'Asistencia Comunitaria', 'Find local support for housing, food and utility bills.', 'Busca ayuda local para vivienda, alimentos y servicios públicos.', 'https://211.org/']
-    ]],
-    ['literacy', 'Financial Literacy', 'Alfabetización Financiera', [
-      ['MyMoney.gov', 'MyMoney.gov', 'Explore resources on budgeting, saving and managing money.', 'Explora recursos sobre presupuestos, ahorro y manejo del dinero.', 'https://www.mymoney.gov/'],
-      ['Khan Academy Personal Finance', 'Finanzas Personales de Khan Academy', 'Study everyday personal finance topics at your own pace.', 'Estudia temas cotidianos de finanzas personales a tu ritmo.', 'https://www.khanacademy.org/college-careers-more/personal-finance'],
-      ['Beginner Investing Guide', 'Guía de Inversión para Principiantes', 'Learn about investment risk, diversification and fees.', 'Aprende sobre el riesgo, la diversificación y las comisiones de inversión.', 'https://www.investor.gov/introduction-investing']
-    ]]
-  ];
+  const resourceSpanishCopy = {
+    '⭐ Featured': 'Destacado',
+    'Low Rates': 'Tasas bajas',
+    '100% Online': '100% en línea',
+    'Fast Approval': 'Aprobación rápida',
+    'No Hidden Fees': 'Sin cargos ocultos',
+    'Competitive Rates': 'Tasas competitivas',
+    'Fast Close': 'Cierre rápido',
+    'No Fees': 'Sin cargos',
+    'Low APR': 'APR bajo',
+    'Lowest Rates': 'Tasas más bajas',
+    'Fair Credit OK': 'Crédito regular aceptado',
+    'AI-Powered Approval': 'Aprobación con IA',
+    'Lowest Auto Rates': 'Tasas de auto bajas',
+    'No Restrictions': 'Sin restricciones',
+    'Same-Day Funding': 'Fondos el mismo día',
+    '4 Offers in Minutes': '4 ofertas en minutos',
+    'Compare Rates': 'Compara tasas',
+    'Compare 10+ Lenders': 'Compara más de 10 prestamistas',
+    'Free': 'Gratis',
+    'Community Focus': 'Enfoque comunitario',
+    'Small Business': 'Pequeñas empresas',
+    'Free Forever': 'Gratis siempre',
+    'Best Budgeting App': 'Mejor app de presupuesto',
+    '100% Free': '100% gratis',
+    'Expert Guides': 'Guías expertas',
+    'Official Bureau': 'Buró oficial',
+    'Free Score': 'Puntaje gratis',
+    'Official Gov Site': 'Sitio oficial del gobierno',
+    'Always Free': 'Siempre gratis',
+    'Instant Score': 'Puntaje instantáneo',
+    'All 3 Bureaus': 'Los 3 burós',
+    'Education': 'Educación',
+    'Fintrail Guide': 'Guía de Fintrail',
+    'Support': 'Apoyo',
+    'Government': 'Gobierno',
+    '30-yr Fixed': 'Fija 30 años',
+    '15-yr Fixed': 'Fija 15 años',
+    '5/1 ARM': 'ARM 5/1',
+    'Starting APR': 'APR inicial',
+    'Loan Range': 'Rango del préstamo',
+    'New Auto APR': 'APR auto nuevo',
+    'Used Auto APR': 'APR auto usado',
+    'Lenders': 'Prestamistas',
+    'Refi from': 'Refi desde',
+    'Credit Check': 'Revisión de crédito',
+    'Fixed from': 'Fija desde',
+    'Variable from': 'Variable desde',
+    'Check Your Rate': 'Ver tu tasa',
+    'Get Pre-Approved': 'Obtén preaprobación',
+    'Get a Quote': 'Solicitar cotización',
+    'Apply Now': 'Solicitar ahora',
+    'Check Rate': 'Ver tasa',
+    'Apply for Auto Loan': 'Solicitar préstamo de auto',
+    'Get Auto Loan': 'Obtener préstamo de auto',
+    'Compare Offers': 'Comparar ofertas',
+    'Compare Refi Rates': 'Comparar tasas de refinanciamiento',
+    'Refinance Student Loans': 'Refinanciar préstamos estudiantiles',
+    'Browse Grants': 'Explorar ayudas',
+    'Learn More': 'Más información',
+    'Find Grants': 'Buscar ayudas',
+    'Check Score Free': 'Ver puntaje gratis',
+    'Try Free 34 Days': 'Probar gratis 34 días',
+    'Start Learning': 'Comenzar a aprender',
+    'Read Guides': 'Leer guías',
+    'Get Free Score': 'Obtener puntaje gratis',
+    'Check Your Report': 'Revisar tu reporte',
+    'View Report': 'Ver reporte',
+    'Get Free Reports': 'Obtener reportes gratis',
+    'Check for Free': 'Revisar gratis',
+    'See All 3 Scores': 'Ver los 3 puntajes',
+    'Commission-free mortgage lender with an entirely online process. Pre-approval in as little as 3 minutes.': 'Prestamista hipotecario sin comisiones con un proceso completamente en línea. Preaprobación en tan solo 3 minutos.',
+    'Rates shown are representative APRs. Your rate depends on credit score, down payment & loan amount.': 'Las tasas mostradas son APR representativas. Tu tasa depende de tu puntaje de crédito, pago inicial y monto del préstamo.',
+    "America's largest mortgage lender. Easy online application, verified approval in minutes.": 'El prestamista hipotecario más grande de Estados Unidos. Solicitud en línea sencilla y aprobación verificada en minutos.',
+    'Rates change daily. Rate shown is sample APR for illustrative purposes.': 'Las tasas cambian a diario. La tasa mostrada es un APR de ejemplo con fines ilustrativos.',
+    "One of the nation's largest non-bank lenders. Offers FHA, VA, jumbo, and conventional loans.": 'Uno de los prestamistas no bancarios más grandes del país. Ofrece préstamos FHA, VA, jumbo y convencionales.',
+    'Advertised rates are for well-qualified borrowers. Verify current rates on their site.': 'Las tasas anunciadas son para prestatarios muy calificados. Verifica las tasas actuales en su sitio.',
+    'No origination fees, no prepayment penalties. Borrow $5K–$100K with same-day funding available.': 'Sin cargos de originación ni penalidades por pago anticipado. Pide entre $5K y $100K con fondos disponibles el mismo día.',
+    'APR range: 8.99%–29.99%. Rate depends on creditworthiness. Soft credit check for pre-qualification.': 'Rango APR: 8.99%–29.99%. La tasa depende de tu perfil crediticio. Consulta suave para precalificación.',
+    "Truist's online lending division. Offers the lowest rates for excellent credit borrowers.": 'La división de préstamos en línea de Truist. Ofrece tasas bajas para prestatarios con crédito excelente.',
+    'Rates start at 7.49% APR with AutoPay. Requires good to excellent credit.': 'Las tasas comienzan en 7.49% APR con AutoPay. Requiere crédito bueno a excelente.',
+    'Uses AI and education/employment data — not just credit score — to offer better rates to more people.': 'Usa IA y datos de educación/empleo, no solo el puntaje de crédito, para ofrecer mejores tasas a más personas.',
+    'Average APR 21.97%. Available to borrowers with limited credit history.': 'APR promedio 21.97%. Disponible para prestatarios con historial crediticio limitado.',
+    'Pentagon Federal Credit Union offers some of the lowest auto loan rates nationwide. Open to everyone.': 'Pentagon Federal Credit Union ofrece algunas de las tasas de auto más bajas a nivel nacional. Abierto para todos.',
+    'Rates as low as 4.74% APR for new autos with excellent credit. Membership required.': 'Tasas desde 4.74% APR para autos nuevos con crédito excelente. Requiere membresía.',
+    'Finance any vehicle — new, used, or private party. No restrictions on age or mileage.': 'Financia cualquier vehículo: nuevo, usado o de venta privada. Sin restricciones de antigüedad o millaje.',
+    'Rate with AutoPay discount. Subject to credit approval.': 'Tasa con descuento de AutoPay. Sujeta a aprobación crediticia.',
+    'Get up to 4 competing loan offers from lenders in minutes. Best for comparison shopping.': 'Recibe hasta 4 ofertas de préstamo competitivas de prestamistas en minutos. Ideal para comparar opciones.',
+    'Rates vary by lender, credit score, and vehicle. Soft pull for initial offers.': 'Las tasas varían según el prestamista, puntaje de crédito y vehículo. Consulta suave para ofertas iniciales.',
+    'Compare real pre-qualified refinance rates from 10+ lenders in 2 minutes. No hard credit pull.': 'Compara tasas reales de refinanciamiento precalificadas de más de 10 prestamistas en 2 minutos. Sin consulta dura.',
+    'Rates shown are lowest available. Your rate depends on credit, LTV, and loan term.': 'Las tasas mostradas son las más bajas disponibles. Tu tasa depende del crédito, LTV y plazo del préstamo.',
+    'Refinance federal or private student loans. No origination fees, career coaching included.': 'Refinancia préstamos estudiantiles federales o privados. Sin cargos de originación; incluye orientación profesional.',
+    'Refinancing federal loans removes federal protections. Consider carefully before refinancing.': 'Refinanciar préstamos federales elimina protecciones federales. Considéralo cuidadosamente antes de refinanciar.',
+    'The official U.S. government site listing thousands of federal grant opportunities across all sectors.': 'El sitio oficial del gobierno de EE. UU. con miles de oportunidades de ayudas federales en todos los sectores.',
+    'Grants for low-income and underserved communities from the U.S. Treasury Department.': 'Ayudas para comunidades de bajos ingresos y desatendidas del Departamento del Tesoro de EE. UU.',
+    'Small Business Administration grant programs for qualifying businesses and entrepreneurs.': 'Programas de ayudas de la Administración de Pequeñas Empresas para negocios y emprendedores elegibles.',
+    'Free credit score monitoring, personalized recommendations, and financial insights.': 'Monitoreo gratuito del puntaje de crédito, recomendaciones personalizadas e información financiera.',
+    'Proactive budgeting software. Average user saves $600 in the first 2 months.': 'Software de presupuesto proactivo. El usuario promedio ahorra $600 en los primeros 2 meses.',
+    'World-class finance and economics courses from basic budgeting to advanced investing.': 'Cursos de finanzas y economía de primer nivel, desde presupuesto básico hasta inversión avanzada.',
+    'Expert personal finance advice, product comparisons, and guides for every financial decision.': 'Consejos expertos de finanzas personales, comparaciones de productos y guías para cada decisión financiera.',
+    'One of the three major credit bureaus. Get your official Experian credit report and FICO score for free. Includes score monitoring and alerts.': 'Uno de los tres principales burós de crédito. Obtén gratis tu reporte oficial de Experian y puntaje FICO. Incluye monitoreo y alertas.',
+    'Free basic score available. Premium monitoring plans available separately.': 'Puntaje básico gratis disponible. Planes premium de monitoreo disponibles por separado.',
+    'One of the three major credit bureaus. Access your Equifax credit report and monitor for changes that could indicate identity theft.': 'Uno de los tres principales burós de crédito. Accede a tu reporte de Equifax y monitorea cambios que podrían indicar robo de identidad.',
+    'Free annual report available at AnnualCreditReport.com.': 'Reporte anual gratis disponible en AnnualCreditReport.com.',
+    'The third major credit bureau. View your TransUnion credit report, monitor your score, and get alerts for suspicious activity.': 'El tercer buró de crédito principal. Consulta tu reporte de TransUnion, monitorea tu puntaje y recibe alertas por actividad sospechosa.',
+    'Free report available. Paid monitoring plans available.': 'Reporte gratis disponible. Planes de monitoreo pagados disponibles.',
+    'The only federally authorized source for free credit reports from all three bureaus — Equifax, Experian, and TransUnion. You are entitled by law to one free report per bureau per year.': 'La única fuente autorizada federalmente para reportes gratuitos de los tres burós: Equifax, Experian y TransUnion. Por ley tienes derecho a un reporte gratis por buró cada año.',
+    'This is the official government-mandated free credit report site.': 'Este es el sitio oficial de reportes de crédito gratuitos exigido por el gobierno.',
+    'Free credit scores and reports from TransUnion and Equifax. Updated weekly with personalized recommendations for credit cards and loans.': 'Puntajes y reportes gratuitos de TransUnion y Equifax. Actualizados semanalmente con recomendaciones personalizadas para tarjetas y préstamos.',
+    'Shows TransUnion and Equifax scores. Does not include Experian.': 'Muestra puntajes de TransUnion y Equifax. No incluye Experian.',
+    'Get your official FICO scores from all three bureaus — the exact scores most lenders use. Includes score simulators and monitoring alerts.': 'Obtén tus puntajes FICO oficiales de los tres burós, los mismos que usan muchos prestamistas. Incluye simuladores y alertas de monitoreo.',
+    'Paid service. Prices start around $19.95/mo for all three bureau scores.': 'Servicio pagado. Los precios comienzan alrededor de $19.95/mes para puntajes de los tres burós.'
+  };
+
+  function resourceCopy(text) {
+    if (currentLang !== 'es') return text;
+    return resourceSpanishCopy[text] || text;
+  }
 
   function scrollResourceSection(id) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resourceLang(en, es) {
+    return currentLang === 'es' ? es : en;
+  }
+
+  function renderResourceCard(r, options = {}) {
+    const badgesHtml = (r.badges || []).map(b => {
+      const [cls, label] = b.split('|');
+      return `<span class="rc-badge ${cls}">${resourceCopy(label)}</span>`;
+    }).join('');
+
+    const ratesHtml = r.rates?.length ? `
+      <div class="rc-rate-display">
+        ${r.rates.map((rt, i) => `
+          ${i > 0 ? '<div class="rc-divider"></div>' : ''}
+          <div class="rc-rate-item">
+            <div class="rri-val">${rt.val}</div>
+            <div class="rri-label">${resourceCopy(rt.label)}</div>
+          </div>`).join('')}
+      </div>` : '';
+
+    const desc = r.descEs ? resourceLang(r.desc, r.descEs) : resourceCopy(r.desc || '');
+    const fine = r.fineEs ? resourceLang(r.fine, r.fineEs) : resourceCopy(r.fine || '');
+    const cta = r.ctaEs ? resourceLang(r.cta, r.ctaEs) : resourceCopy(r.cta || resourceLang('Learn More', 'Más información'));
+    const title = r.titleEs ? resourceLang(r.title, r.titleEs) : r.title;
+    const cardStyle = r.featured ? 'border-color:var(--accent2);box-shadow:0 2px 12px rgba(233,196,106,0.15)' : '';
+    const url = r.url || '#';
+    const logoHtml = r.logo === 'fintrail-red-star'
+      ? '<span class="ft-reference-icon ft-resource-star-icon" data-fixed-icon="star"></span>'
+      : (r.logo || '📘');
+
+    return `
+      <div class="resource-card" style="${cardStyle}">
+        <div class="rc-header">
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <span style="font-size:1.4rem">${logoHtml}</span>
+            <h3 style="margin:0">${title}</h3>
+          </div>
+        </div>
+        ${badgesHtml ? `<div class="rc-badges">${badgesHtml}</div>` : ''}
+        ${ratesHtml}
+        ${desc ? `<p>${desc}</p>` : ''}
+        ${fine ? `<p class="rc-fine" style="margin-bottom:0.6rem">${fine}</p>` : ''}
+        ${url !== '#' ? `<a class="rc-cta ${r.ctaStyle || options.ctaStyle || 'secondary'}" href="${url}" target="_blank" rel="noopener noreferrer">${cta} →</a>` : ''}
+      </div>`;
+  }
+
+  function renderResourceSection(id, titleEn, titleEs, descEn, descEs, contentHtml) {
+    return `
+      <section class="resource-section" id="${id}">
+        <div class="resource-section-header">
+          <div>
+            <h3>${resourceLang(titleEn, titleEs)}</h3>
+            ${descEn || descEs ? `<p>${resourceLang(descEn || '', descEs || descEn || '')}</p>` : ''}
+          </div>
+        </div>
+        ${contentHtml}
+      </section>`;
+  }
+
+  function resourceDisclosure() {
+    return `<p class="resource-disclosure">${resourceLang(
+      'Financial products are presented for informational and educational purposes only. Fintrail Pro is not affiliated with or compensated by the companies listed.',
+      'Los productos financieros se presentan únicamente con fines informativos y educativos. Fintrail Pro no está afiliado a las empresas mencionadas ni recibe compensación de ellas.'
+    )}</p>`;
+  }
+
+  function resourceCards(items) {
+    return `<div class="resources-grid">${items.map(item => renderResourceCard(item)).join('')}</div>`;
+  }
+
+  function resourceProductsHtml() {
+    const byTitle = title => resources.find(r => r.title === title);
+    const groups = [
+      { label: resourceLang('Mortgage', 'Hipotecas'), items: ['Better Mortgage', 'Rocket Mortgage', 'LoanDepot'].map(byTitle).filter(Boolean) },
+      { label: resourceLang('Personal Loans', 'Préstamos Personales'), items: ['SoFi Personal Loans', 'LightStream', 'Upstart'].map(byTitle).filter(Boolean) },
+      { label: resourceLang('Auto Loans', 'Préstamos de Auto'), items: ['PenFed Credit Union', 'LightStream Auto', 'myAutoloan'].map(byTitle).filter(Boolean) },
+      { label: resourceLang('Student Loans', 'Préstamos Estudiantiles'), items: ['SoFi Student Loan Refi'].map(byTitle).filter(Boolean) }
+    ];
+    return groups.map(group => `
+      <div class="resource-subgroup">${group.label}</div>
+      ${resourceCards(group.items)}
+    `).join('') + resourceDisclosure();
+  }
+
+  function buildCreditFromScratchCard() {
+    return {
+      tag: 'credit',
+      title: 'Build Credit From Scratch',
+      titleEs: 'Construir Crédito Desde Cero',
+      logo: '🎯',
+      badges: ['badge-nofe|Education'],
+      rates: [],
+      desc: 'No credit score yet, secured credit cards, authorized users, credit builder loans, and the first 6–12 months of credit history.',
+      descEs: 'Sin puntaje de crédito todavía, tarjetas aseguradas, usuarios autorizados, préstamos para construir crédito y los primeros 6–12 meses de historial.',
+      cta: 'Learn More',
+      ctaEs: 'Más información',
+      url: 'https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/'
+    };
+  }
+
+  function resourceEducationCards() {
+    const byTitle = title => resources.find(r => r.title === title);
+    return [
+      byTitle('Khan Academy Finance'),
+      byTitle('NerdWallet'),
+      byTitle('YNAB'),
+      {
+        title: 'Budgeting Basics',
+        titleEs: 'Conceptos Básicos de Presupuesto',
+        logo: '📋',
+        badges: ['badge-nofe|Fintrail Guide'],
+        desc: '50/30/20 Rule and zero-based budgeting basics for everyday planning.',
+        descEs: 'Regla 50/30/20 y presupuesto de base cero para la planificación diaria.',
+        cta: 'Read Guide',
+        ctaEs: 'Leer guía',
+        url: 'https://www.consumer.gov/managing-your-money/making-budget'
+      },
+      {
+        title: 'Debt Payoff Methods',
+        titleEs: 'Métodos para Pagar Deudas',
+        logo: '💳',
+        badges: ['badge-nofe|Fintrail Guide'],
+        desc: 'Compare avalanche and snowball methods so you can choose a payoff strategy.',
+        descEs: 'Compara los métodos avalancha y bola de nieve para elegir una estrategia de pago.',
+        cta: 'Read Guide',
+        ctaEs: 'Leer guía',
+        url: 'https://www.consumerfinance.gov/consumer-tools/debt-collection/'
+      },
+      {
+        title: 'Emergency Fund Guide',
+        titleEs: 'Guía de Fondo de Emergencia',
+        logo: '🛡️',
+        badges: ['badge-nofe|Fintrail Guide'],
+        desc: 'Build a starter emergency fund and grow it into a stronger safety cushion.',
+        descEs: 'Crea un fondo de emergencia inicial y conviértelo en un colchón financiero más fuerte.',
+        cta: 'Read Guide',
+        ctaEs: 'Leer guía',
+        url: 'https://www.consumer.gov/managing-your-money/saving-money'
+      },
+      {
+        title: 'Beginner Investing Guide',
+        titleEs: 'Guía de Inversión para Principiantes',
+        logo: '📈',
+        badges: ['badge-nofe|Fintrail Guide'],
+        desc: 'Learn core investing terms, time horizon, diversification, and compounding.',
+        descEs: 'Aprende términos básicos de inversión, horizonte de tiempo, diversificación e interés compuesto.',
+        cta: 'Start Learning',
+        ctaEs: 'Comenzar a aprender',
+        url: 'https://www.investor.gov/introduction-investing'
+      },
+      {
+        title: 'Building Credit Guide',
+        titleEs: 'Guía para Construir Crédito',
+        logo: 'fintrail-red-star',
+        badges: ['badge-nofe|Fintrail Guide'],
+        desc: 'Learn payment history, utilization, account age, and habits that build credit.',
+        descEs: 'Aprende sobre historial de pagos, utilización, antigüedad de cuentas y hábitos que construyen crédito.',
+        cta: 'Read Guide',
+        ctaEs: 'Leer guía',
+        url: 'https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/'
+      }
+    ].filter(Boolean);
+  }
+
+  function hardshipCards() {
+    return [
+      { title:'Housing Assistance', titleEs:'Asistencia de Vivienda', logo:'🏠', badges:['badge-nofe|Support'], desc:'HUD resources and HUD-approved housing counseling.', descEs:'Recursos de HUD y consejería de vivienda aprobada por HUD.', cta:'Visit HUD', ctaEs:'Visitar HUD', url:'https://www.hud.gov/topics/rental_assistance' },
+      { title:'Utility Assistance', titleEs:'Asistencia de Servicios', logo:'💡', badges:['badge-nofe|LIHEAP'], desc:'LIHEAP helps eligible households with energy bills and weatherization.', descEs:'LIHEAP ayuda a hogares elegibles con facturas de energía y climatización.', cta:'Learn More', ctaEs:'Más información', url:'https://www.acf.hhs.gov/ocs/programs/liheap' },
+      { title:'Food Assistance', titleEs:'Asistencia Alimentaria', logo:'❤️', badges:['badge-nofe|SNAP'], desc:'SNAP information and Feeding America food bank resources.', descEs:'Información de SNAP y recursos de bancos de alimentos de Feeding America.', cta:'Find Help', ctaEs:'Buscar ayuda', url:'https://www.fns.usda.gov/snap/supplemental-nutrition-assistance-program' },
+      { title:'Community Support', titleEs:'Apoyo Comunitario', logo:'📞', badges:['badge-nofe|211'], desc:'United Way 211 connects people with local help for housing, food, bills, and more.', descEs:'United Way 211 conecta con ayuda local para vivienda, comida, facturas y más.', cta:'Call 211', ctaEs:'Llamar al 211', url:'https://www.211.org' },
+      { title:'Debt Counseling', titleEs:'Consejería de Deudas', logo:'📋', badges:['badge-nofe|NFCC'], desc:'NFCC connects consumers with nonprofit credit counselors.', descEs:'NFCC conecta a consumidores con consejeros de crédito sin fines de lucro.', cta:'Find Counseling', ctaEs:'Buscar consejería', url:'https://www.nfcc.org' },
+      { title:'Consumer Protection', titleEs:'Protección al Consumidor', logo:'🛡️', badges:['badge-nofe|CFPB'], desc:'CFPB tools for complaints, consumer rights, and financial education.', descEs:'Herramientas de CFPB para quejas, derechos del consumidor y educación financiera.', cta:'Visit CFPB', ctaEs:'Visitar CFPB', url:'https://www.consumerfinance.gov' },
+      { title:'Fraud & Identity Theft', titleEs:'Fraude y Robo de Identidad', logo:'🔐', badges:['badge-nofe|FTC'], desc:'FTC identity theft resources and recovery steps.', descEs:'Recursos de FTC para robo de identidad y pasos de recuperación.', cta:'Get Help', ctaEs:'Obtener ayuda', url:'https://www.identitytheft.gov' }
+    ];
+  }
+
+  function grantsCards() {
+    const base = resources.filter(r => ['Grants.gov', 'SBA Grants', 'CDFI Fund'].includes(r.title));
+    return base.concat([
+      { title:'Veteran Resources', titleEs:'Recursos para Veteranos', logo:'fintrail-red-star', badges:['badge-nofe|Government'], desc:'Benefits, housing, education, and financial resources for veterans and families.', descEs:'Beneficios, vivienda, educación y recursos financieros para veteranos y familias.', cta:'Visit VA', ctaEs:'Visitar VA', url:'https://www.va.gov' },
+      { title:'Disaster Assistance Resources', titleEs:'Recursos de Asistencia por Desastres', logo:'⚠️', badges:['badge-nofe|Government'], desc:'Federal disaster assistance, recovery resources, and emergency support.', descEs:'Asistencia federal por desastres, recursos de recuperación y apoyo de emergencia.', cta:'Find Assistance', ctaEs:'Buscar asistencia', url:'https://www.disasterassistance.gov' }
+    ]);
   }
 
   function renderResources() {
+    syncLanguageState(currentLang, { save: false });
     const grid = document.getElementById('resources-grid');
-    if (!grid || (grid.dataset.renderLang === currentLang && grid.children.length)) return;
-    const es = currentLang === 'es';
-    const label = (en, spanish) => es ? spanish : en;
-    const icon = '<span class="ft-reference-icon ft-resource-star-icon" data-fixed-icon="star" aria-hidden="true"></span>';
-    grid.innerHTML = financialResources.map(([id, en, spanish, cards]) => `
-      <section class="resource-section" id="resource-${id}">
-        <div class="resource-section-header"><h3>${label(en, spanish)}</h3></div>
-        <div class="resources-grid">
-          ${cards.map(([title, titleEs, desc, descEs, url]) => `
-            <div class="resource-card">
-              <div class="rc-header"><h3>${icon} ${label(title, titleEs)}</h3></div>
-              <p>${label(desc, descEs)}</p>
-              <a class="rc-cta secondary" href="${url}" target="_blank" rel="noopener noreferrer">${label('Open resource', 'Abrir recurso')} →</a>
-            </div>`).join('')}
-        </div>
-      </section>`).join('');
+    if (!grid) return;
+    const creditItems = resources.filter(r => r.tag === 'credit').concat(buildCreditFromScratchCard());
+    const renderKey = `${currentLang}|resource-v2|${resources.length}|${creditItems.length}`;
+    const firstResourceTitle = grid.querySelector('#resource-products h3')?.textContent?.trim() || '';
+    const expectedFirstTitle = currentLang === 'es' ? 'Productos Financieros' : 'Financial Products';
+    if (grid.dataset.renderKey === renderKey && grid.dataset.renderLang === currentLang && firstResourceTitle === expectedFirstTitle && grid.children.length) return;
+    grid.innerHTML = [
+      renderResourceSection('resource-products', 'Financial Products', 'Productos Financieros', 'Explore representative rates and financial product options. Rates may change.', 'Explora tasas representativas y opciones de productos financieros. Las tasas pueden cambiar.', resourceProductsHtml()),
+      renderResourceSection('resource-credit', 'Credit & Reports', 'Crédito y Reportes', 'Credit bureaus, reports, scores, monitoring, and first-credit education.', 'Burós, reportes, puntajes, monitoreo y educación para comenzar con crédito.', resourceCards(creditItems)),
+      renderResourceSection('resource-education', 'Financial Education', 'Educación Financiera', 'Guides and trusted education to build stronger money habits.', 'Guías y educación confiable para crear mejores hábitos financieros.', resourceCards(resourceEducationCards())),
+      renderResourceSection('resource-hardship', 'Financial Hardship Assistance', 'Asistencia por Dificultades Financieras', 'Housing, utilities, food, debt counseling, consumer protection, and fraud recovery resources.', 'Recursos para vivienda, servicios, comida, consejería de deudas, protección al consumidor y recuperación de fraude.', resourceCards(hardshipCards())),
+      renderResourceSection('resource-grants', 'Government & Grants', 'Gobierno y Ayudas', 'Government programs, grants, veteran resources, and disaster assistance.', 'Programas gubernamentales, ayudas, recursos para veteranos y asistencia por desastres.', resourceCards(grantsCards()))
+    ].join('');
+    grid.dataset.renderKey = renderKey;
     grid.dataset.renderLang = currentLang;
-    if (typeof window.fintrailRefreshDesignIcons === 'function') window.fintrailRefreshDesignIcons();
   }
 
   // GUIDE SWITCHING
