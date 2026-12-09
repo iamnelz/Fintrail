@@ -2329,6 +2329,9 @@
   .rewards-hero[data-tier="platinum"] .rewards-rank-icon { color:#eff6ff; background:radial-gradient(circle at 36% 28%,#fff,#93c5fd 48%,#1d4ed8 82%); border-color:#dbeafe; box-shadow:inset 0 0 0 8px #1e40af,inset 0 0 0 12px rgba(255,255,255,0.5),0 0 44px rgba(96,165,250,0.62),0 18px 34px rgba(0,0,0,0.34); }
   .rewards-hero[data-tier="diamond"] .rewards-rank-icon { color:#f5f3ff; background:radial-gradient(circle at 36% 28%,#fff,#c4b5fd 46%,#7c3aed 82%); border-color:#ede9fe; box-shadow:inset 0 0 0 8px #6d28d9,inset 0 0 0 12px rgba(255,255,255,0.48),0 0 48px rgba(139,92,246,0.68),0 18px 34px rgba(0,0,0,0.34); }
   .rewards-eyebrow { color:rgba(255,255,255,0.62); text-transform:uppercase; letter-spacing:0.08em; font-size:0.68rem; font-weight:800; }
+  #tab-rewards.rank-pending :is(.rewards-rank-icon, .rewards-hero-xp, .rewards-hero-copy,
+    .rewards-progress-panel, .rewards-next-rank, .rewards-summary-grid, .rewards-content-grid) { display:none; }
+  #ab-status { min-width:0; overflow-wrap:anywhere; }
   .rewards-rank-name { font-family:'Playfair Display',serif; font-size:2.55rem; line-height:1.05; margin-top:0.2rem; }
   .rewards-hero-xp { color:#fbbf24; font-size:0.92rem; font-weight:900; margin-top:0.3rem; }
   .rewards-hero-copy { color:rgba(255,255,255,0.72); font-size:0.82rem; line-height:1.6; margin-top:0.75rem; max-width:520px; position:relative; z-index:1; }
@@ -7069,7 +7072,7 @@
   </div>
 
   <!-- REWARDS CENTER TAB -->
-  <div class="tab-section" id="tab-rewards" data-rewards-ui-version="phase-2d-gold-master-2026-06-29">
+  <div class="tab-section rank-pending" id="tab-rewards" data-rewards-ui-version="phase-2d-gold-master-2026-06-29">
     <div class="rewards-center">
       <div class="rewards-page-head">
         <div>
@@ -7091,7 +7094,7 @@
             </div>
             <div class="rewards-rank-copy-block">
               <div class="rewards-eyebrow" data-en="Current Permanent Rank" data-es="Rango Permanente Actual">Current Permanent Rank</div>
-              <div class="rewards-rank-name" id="rewards-rank-name">Bronze</div>
+              <div class="rewards-rank-name" id="rewards-rank-name">Loading rank…</div>
               <div class="rewards-hero-xp" id="rewards-hero-xp">0 verified XP</div>
             </div>
           </div>
@@ -7234,7 +7237,7 @@
             <div class="level-badge" id="level-badge"><span class="ft-reference-icon" data-fixed-icon="medal"></span></div>
             <div>
               <div class="achievement-eyebrow" data-en="Current Permanent Rank" data-es="Rango Permanente Actual">Current Permanent Rank</div>
-              <div class="level-name" id="level-name">Bronze</div>
+              <div class="level-name" id="level-name">Loading rank…</div>
               <div class="level-subtitle" id="level-subtitle">Just Getting Started</div>
             </div>
           </div>
@@ -7915,7 +7918,7 @@
         }
         showApp(currentUser);
       }
-      else { currentUser = null; showPublicHome(); }
+      else { currentUser = null; resetVerifiedRank(); showPublicHome(); }
     });
   }
 
@@ -7927,6 +7930,8 @@
     resetAppStateForUserSession();
     nwLoaded = false; // Reset so Supabase NW data loads fresh on login
     setUserUI(user);
+    renderHeaderRank();
+    refreshVerifiedRank();
     loadUserData();
     loadProfileUI();
     setTimeout(loadGameData, 500);
@@ -8191,6 +8196,12 @@
   function applyAccountBadgeTierClass(el, tier) {
     if (!el) return;
     ['tier-bronze','tier-silver','tier-gold','tier-platinum','tier-diamond'].forEach(cls => el.classList.remove(cls));
+    if (!tier) {
+      el.style.background = '';
+      el.style.color = '';
+      el.style.border = '';
+      return;
+    }
     if (tier) el.classList.add('tier-' + tier);
     const tierStyles = getMembershipTierStyles(tier);
     el.style.background = tierStyles.background;
@@ -11978,7 +11989,7 @@ Guidelines:
       const planLabel = proEntitlement.ownerAdmin
         ? (currentLang === 'es' ? 'Owner Pro' : 'Owner Pro')
         : 'Pro';
-      if (level.tier === 'gold') {
+      if (!level.tier || level.tier === 'gold') {
         badge.textContent = `${level.name} · ${planLabel}`;
       } else {
         badge.innerHTML = `<span class="ft-reference-icon" data-fixed-icon="${level.badge || 'medal'}"></span><span>${level.name} · ${planLabel}</span>`;
@@ -13504,6 +13515,7 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
     nwLiabilities = [];
     nwHistory = [];
     nwLoaded = false;
+    resetVerifiedRank();
     if (typeof resetProEntitlement === 'function') resetProEntitlement();
     else isPro = false;
     gameData = createDefaultGameData();
@@ -14882,6 +14894,13 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
   }
 
   function getCurrentLevel() {
+    const account = verifiedRank.account;
+    if (account && verifiedRank.userId === currentUser?.id) {
+      const levels = getLEVELS();
+      const index = levels.findIndex(level => level.tier === account.highest_tier);
+      return { ...levels[index], index };
+    }
+    if (currentUser?.id !== 'demo') return { name: rankLoadingLabel(), index: -1 };
     const xp = gameData.totalXP || 0;
     const _lv = getLEVELS(); for (let i = _lv.length - 1; i >= 0; i--) {
       if (xp >= _lv[i].minXP) return { ..._lv[i], index: i };
@@ -14891,9 +14910,23 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
 
   function renderLevelCard() {
     const level = getCurrentLevel();
+    const loading = !level.tier;
+    for (const id of ['level-badge', 'level-subtitle', 'total-xp', 'xp-current', 'xp-next', 'level-reward', 'rewards-roadmap']) {
+      const element = document.getElementById(id);
+      if (element) element.hidden = loading;
+    }
+    document.getElementById('level-name').textContent = level.name;
+    if (loading) {
+      document.querySelector('.level-card')?.removeAttribute('data-tier');
+      document.getElementById('level-name').style.color = '';
+      document.getElementById('xp-bar').style.width = '0%';
+      return;
+    }
     const tierStyles = getMembershipTierStyles(level.tier);
-    const xp = gameData.totalXP || 0;
-    const nextLevel = getLEVELS()[level.index + 1];
+    const xp = verifiedRank.account?.verified_xp ?? gameData.totalXP;
+    const nextLevel = verifiedRank.account
+      ? REWARDS_TIERS[level.index + 1] && { ...getLEVELS()[level.index + 1], minXP: REWARDS_TIERS[level.index + 1].threshold }
+      : getLEVELS()[level.index + 1];
     const progress = nextLevel ? ((xp - level.minXP) / (nextLevel.minXP - level.minXP)) * 100 : 100;
 
     const levelCard = document.querySelector('.level-card');
@@ -14907,9 +14940,9 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
       ${level.statusTitle ? `<div class="status-badge-display">${level.statusTitle}</div>` : ''}
     `;
     document.getElementById('total-xp').textContent = xp.toLocaleString();
-    document.getElementById('xp-bar').style.width = Math.min(100, progress) + '%';
+    document.getElementById('xp-bar').style.width = Math.max(0, Math.min(100, progress)) + '%';
     document.getElementById('xp-current').textContent = xp.toLocaleString() + ' XP';
-    document.getElementById('xp-next').textContent = nextLevel ? `${(nextLevel.minXP - xp).toLocaleString()} XP ${currentLang==='es'?'para':'to'} ${nextLevel.name}` : (currentLang==='es'?'🏆 ¡Nivel Máximo Alcanzado!':'🏆 Max Level Reached!');
+    document.getElementById('xp-next').textContent = nextLevel ? `${Math.max(0, nextLevel.minXP - xp).toLocaleString()} XP ${currentLang==='es'?'para':'to'} ${nextLevel.name}` : (currentLang==='es'?'🏆 ¡Nivel Máximo Alcanzado!':'🏆 Max Level Reached!');
 
     // Show current reward
     const rewardContainer = document.getElementById('level-reward');
@@ -15395,6 +15428,98 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
     loading:false,
     loaded:false
   };
+  let verifiedRank = { userId: null, account: null, pending: null };
+
+  function renderHeaderRank() {
+    const badge = document.getElementById('ab-plan-badge');
+    if (!badge) return;
+    const level = getCurrentLevel();
+    badge.textContent = level.name;
+    applyAccountBadgeTierClass(badge, level.tier);
+  }
+
+  function rankLoadingLabel() {
+    return currentLang === 'es' ? 'Cargando rango…' : 'Loading rank…';
+  }
+
+  function resetVerifiedRank() {
+    verifiedRank = { userId: currentUser?.id || null, account: null, pending: null };
+    rewardsCenterState = { account:null, grants:[], history:[], loading:false, loaded:false };
+    if (rewardsXpSyncTimer) clearTimeout(rewardsXpSyncTimer);
+    rewardsXpSyncTimer = null;
+    rewardsXpSyncInFlight = null;
+    if (verifiedRank.userId && verifiedRank.userId !== 'demo') {
+      try {
+        const cached = JSON.parse(safeGet('fintrail_verified_rank_' + verifiedRank.userId));
+        if (validVerifiedRank(cached, verifiedRank.userId)) verifiedRank.account = cached;
+      } catch {}
+    }
+    renderRewardsRankLoading();
+  }
+
+  function validVerifiedRank(account, userId) {
+    return account?.user_id === userId && Number.isFinite(account.verified_xp) &&
+      account.verified_xp >= 0 && REWARDS_TIERS.some(item => item.tier === account.highest_tier);
+  }
+
+  function isCurrentRankSession(session) {
+    return session === verifiedRank && session.userId === currentUser?.id;
+  }
+
+  function publishVerifiedRank(account, session) {
+    if (!isCurrentRankSession(session) || !validVerifiedRank(account, session.userId)) return;
+    const existing = session.account;
+    if (existing && (rewardTierIndex(account.highest_tier) < rewardTierIndex(existing.highest_tier) ||
+        account.verified_xp < existing.verified_xp)) return;
+    session.account = { user_id:account.user_id, highest_tier:account.highest_tier, verified_xp:account.verified_xp };
+    safeSet('fintrail_verified_rank_' + session.userId, JSON.stringify(session.account));
+    renderHeaderRank();
+    if (document.getElementById('tab-profile')?.classList.contains('visible')) loadProfileUI();
+    if (document.getElementById('tab-streaks')?.classList.contains('visible')) renderLevelCard();
+    if (rewardsCenterState.loaded) renderRewardsCenter();
+    else renderRewardsRankLoading();
+  }
+
+  function renderRewardsRankLoading() {
+    const tab = document.getElementById('tab-rewards');
+    if (!tab) return;
+    tab.classList.toggle('rank-pending', !rewardsCenterState.loaded);
+    const rankName = document.getElementById('rewards-rank-name');
+    const account = isCurrentRankSession(verifiedRank) ? verifiedRank.account : null;
+    if (!rewardsCenterState.loaded) {
+      rankName.textContent = account ? rewardTierName(account.highest_tier) : rankLoadingLabel();
+    }
+  }
+
+  async function refreshVerifiedRank() {
+    const session = verifiedRank;
+    if (!sbClient || !isCurrentRankSession(session) || !session.userId || session.userId === 'demo') return;
+    if (session.pending) return session.pending;
+    session.pending = (async () => {
+      try {
+        const { data, error } = await sbClient.from('reward_accounts')
+          .select('user_id,verified_xp,highest_tier').eq('user_id', session.userId).maybeSingle();
+        if (!error && data) publishVerifiedRank(data, session);
+      } catch (error) {
+        console.log('Verified rank load deferred:', error.message);
+      } finally {
+        session.pending = null;
+      }
+    })();
+    return session.pending;
+  }
+
+  window.addEventListener('online', () => {
+    refreshVerifiedRank();
+    if (document.getElementById('tab-rewards')?.classList.contains('visible')) loadRewardsCenter({ force:true });
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) refreshVerifiedRank();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshVerifiedRank();
+  });
+
   let rewardsXpSyncTimer = null;
   let rewardsXpSyncInFlight = null;
 
@@ -15413,11 +15538,13 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
     if (!sbClient || !currentUser) return null;
     if (rewardsXpSyncInFlight) return rewardsXpSyncInFlight;
 
-    rewardsXpSyncInFlight = (async () => {
+    const session = verifiedRank;
+    const request = (async () => {
       const { data, error: sessionError } = await sbClient.auth.getSession();
       if (sessionError) throw sessionError;
       const token = data?.session?.access_token;
       if (!token) throw new Error('Authentication required');
+      if (!isCurrentRankSession(session) || data.session.user?.id !== session.userId) return null;
 
       const response = await fetch('/.netlify/functions/sync-reward-xp', {
         method:'POST',
@@ -15432,22 +15559,21 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
         throw new Error(result?.error || 'Verified XP sync failed');
       }
 
+      if (!isCurrentRankSession(session)) return null;
       const verifiedXp = Math.max(0, Number(result.verified_xp || 0));
       if (verifiedXp > Number(gameData.totalXP || 0)) {
         gameData.totalXP = verifiedXp;
         safeSet('fintrail_game_' + currentUser.id, JSON.stringify(gameData));
       }
-      if (rewardsCenterState.account) {
-        rewardsCenterState.account.verified_xp = verifiedXp;
-        if (result.highest_tier) rewardsCenterState.account.highest_tier = result.highest_tier;
-      }
+      publishVerifiedRank({ ...result, user_id:session.userId }, session);
       return result;
     })();
 
+    rewardsXpSyncInFlight = request;
     try {
-      return await rewardsXpSyncInFlight;
+      return await request;
     } finally {
-      rewardsXpSyncInFlight = null;
+      if (rewardsXpSyncInFlight === request) rewardsXpSyncInFlight = null;
     }
   }
 
@@ -15664,7 +15790,9 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
       );
       return;
     }
+    const session = verifiedRank;
     rewardsCenterState.loading = true;
+    renderRewardsRankLoading();
     if (!rewardsCenterState.loaded || options.force) {
       const grid = document.getElementById('rewards-available-grid');
       if (grid) grid.innerHTML = `<div class="rewards-empty">${rewardsIsSpanish() ? 'Cargando tus recompensas...' : 'Loading your rewards...'}</div>`;
@@ -15676,46 +15804,47 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
       } catch (syncError) {
         console.log('Rewards XP sync deferred:', syncError.message);
       }
+      if (!isCurrentRankSession(session)) return;
       const [accountResult, grantsResult, historyResult] = await Promise.all([
         sbClient.from('reward_accounts')
           .select('user_id,verified_xp,highest_tier,diamond_reward_variant,diamond_eligibility_locked_at')
-          .eq('user_id', currentUser.id)
+          .eq('user_id', session.userId)
           .maybeSingle(),
         sbClient.from('reward_grants')
           .select('id,tier,reward_variant,status,earned_at,claimed_at,scheduled_at,applied_at,completed_at,activation_not_before')
-          .eq('user_id', currentUser.id)
+          .eq('user_id', session.userId)
           .order('earned_at', { ascending:true }),
         sbClient.from('reward_tier_history')
           .select('id,tier,xp_threshold,unlocked_at,reward_grant_id')
-          .eq('user_id', currentUser.id)
+          .eq('user_id', session.userId)
           .order('unlocked_at', { ascending:true })
       ]);
+      if (!isCurrentRankSession(session)) return;
       if (accountResult.error) throw accountResult.error;
       if (grantsResult.error) throw grantsResult.error;
       if (historyResult.error) throw historyResult.error;
 
-      rewardsCenterState.account = accountResult.data || {
-        user_id:currentUser.id,
-        verified_xp:0,
-        highest_tier:'bronze',
-        diamond_reward_variant:null
-      };
+      if (!validVerifiedRank(accountResult.data, session.userId)) return;
+      rewardsCenterState.account = accountResult.data;
+      publishVerifiedRank(accountResult.data, session);
       rewardsCenterState.grants = grantsResult.data || [];
       rewardsCenterState.history = historyResult.data || [];
       rewardsCenterState.loaded = true;
       financialJourneyServerState = {
-        userId:currentUser.id,
+        userId:session.userId,
         loading:false,
         loaded:true,
         history:rewardsCenterState.history,
         grants:rewardsCenterState.grants
       };
+      renderRewardsRankLoading();
       renderRewardsCenter();
       setRewardsAlert('', '');
       bindRewardsTourKeyboard();
       showPendingRewardCelebration();
-      setTimeout(maybeShowRewardsTour, 420);
+      setTimeout(() => { if (isCurrentRankSession(session)) maybeShowRewardsTour(); }, 420);
     } catch (error) {
+      if (!isCurrentRankSession(session)) return;
       console.log('Rewards Center load error:', error.message);
       setRewardsAlert(
         rewardsIsSpanish()
@@ -15724,17 +15853,20 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
         'error'
       );
     } finally {
-      rewardsCenterState.loading = false;
+      if (isCurrentRankSession(session)) rewardsCenterState.loading = false;
     }
   }
 
   function renderRewardsCenter() {
-    const account = rewardsCenterState.account || { verified_xp:0, highest_tier:'bronze' };
+    const account = verifiedRank.account;
+    if (!account || !isCurrentRankSession(verifiedRank) || !rewardsCenterState.loaded) {
+      renderRewardsRankLoading();
+      return;
+    }
     const grants = rewardsCenterState.grants || [];
     const history = rewardsCenterState.history || [];
     const xp = Math.max(0, Number(account.verified_xp || 0));
-    const tier = REWARDS_TIERS.some(item => item.tier === account.highest_tier)
-      ? account.highest_tier : 'bronze';
+    const tier = account.highest_tier;
     const tierIndex = rewardTierIndex(tier);
     const tierConfig = REWARDS_TIERS[tierIndex];
     const nextTier = REWARDS_TIERS[tierIndex + 1] || null;
@@ -15866,7 +15998,7 @@ Use placeholders like YOUR_NAME, ACCOUNT_NUMBER, SPECIFIC_AMOUNT where needed. B
     grid.innerHTML = upcoming.map(item => {
       const isDiamond = item.tier === 'diamond';
       const title = rewardDescription(item.tier, null, isDiamond);
-      const currentXp = Number(rewardsCenterState.account?.verified_xp || 0);
+      const currentXp = Number(verifiedRank.account?.verified_xp || 0);
       const needed = Math.max(0, item.threshold - currentXp);
       const progress = Math.max(0, Math.min(100, (currentXp / item.threshold) * 100));
       return `<article class="rewards-item locked upcoming" data-tier="${rewardEscapeHTML(item.tier)}">
